@@ -18,7 +18,7 @@ CNAME                   auxila.cc (GitHub Pages custom domain)
 
 ## Turning on "Notify me"
 
-Until this is set up, the form says sign-ups aren't open yet and sends nothing.
+The signup form stays hidden until both settings are filled in.
 
 1. In a Supabase project (an existing one is fine), open the SQL editor and run:
 

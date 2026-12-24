@@ -5,7 +5,7 @@
   /* ── Settings ──────────────────────────────────────────────────────
    * SIGNUP: the "Notify me" form saves emails to a Supabase table. Leave
    * url empty until the table exists (README has the SQL). While it is
-   * empty, the form says sign-ups are not open yet and sends nothing.
+   * empty, the form stays hidden.
    */
   var SIGNUP = {
     url: '',      // e.g. 'https://YOUR-PROJECT.supabase.co'
@@ -27,21 +27,23 @@
       b.appendChild(bar);
     }
   });
-  function flip(id) {
-    var rel = document.getElementById(id);
-    rel.classList.toggle('flip');
-    var on = rel.classList.contains('flip');
-    $$('[data-flip="' + id + '"]').forEach(function (b) {
-      b.setAttribute('aria-pressed', on);
-      b.querySelector('span').textContent = on ? 'Show the cover' : 'Read the liner notes';
+  $$('[data-flip]').forEach(function (button) {
+    var release = document.getElementById(button.dataset.flip);
+    var notes = release.querySelector('.back');
+    button.disabled = false;
+    button.addEventListener('click', function () {
+      var flipped = release.classList.toggle('flip');
+      button.setAttribute('aria-expanded', String(flipped));
+      notes.setAttribute('aria-hidden', String(!flipped));
+      button.querySelector('.flip-text').textContent = flipped ? 'Show cover' : 'Flip cover';
     });
-  }
-  $$('[data-flip]').forEach(function (b) { b.addEventListener('click', function () { flip(b.dataset.flip); }); });
-  $$('.sleeve.flippable').forEach(function (s) { s.addEventListener('click', function () { flip(s.closest('.rel').id); }); });
+  });
 
   /* ── "Notify me" ───────────────────────────────────────────────────── */
   var form = $('#notify'), note = $('#notifyMsg'), input = $('#email');
-  if (form) {
+  if (form && SIGNUP.url && SIGNUP.key) {
+    form.hidden = false;
+    note.hidden = false;
     var defaultNote = note.textContent;
     var say = function (text, isError) { note.textContent = text; note.classList.toggle('err', !!isError); };
     form.addEventListener('submit', function (e) {
@@ -53,7 +55,6 @@
         input.focus();
         return;
       }
-      if (!SIGNUP.url || !SIGNUP.key) { say("Sign-ups aren't open yet. Check back soon."); return; }
       var button = form.querySelector('button');
       button.disabled = true;
       say('Saving…');
